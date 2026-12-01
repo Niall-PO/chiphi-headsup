@@ -149,6 +149,7 @@ textarea:focus{outline:3px solid var(--blue)}
     <div><span class="lbl">Options</span><div class="row">
       <button class="tool" id="tiltB">Tilt: off</button>
       <button class="tool" id="clrH">Reset seen cards</button>
+      <button class="tool" id="shareB">Share app</button>
     </div></div>
   </div>
   </div>
@@ -195,7 +196,7 @@ textarea:focus{outline:3px solid var(--blue)}
 
 <script>
 {
-const BUILD='cee2464707';
+const BUILD='d1d0e635a3';
 const ROOMS=['E Closet','Room 1','Room 2','Room 3','Room 4','Room 5','Room 6','Room 7','Room 8','Room 9','Room 10','Roofhouse','Basement Bar','Basement','Rock Room','Boiler Room','Front Room','Main Room','Library','Kitchen'];
 const $=s=>document.querySelector(s);
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -268,6 +269,12 @@ $('#lockF').addEventListener('submit',async e=>{
   b.disabled=false;b.textContent='Unlock';
 });
 $('#lockX').onclick=()=>show('home');
+/* share the installable link (always the hosted one, even from a preview copy) */
+$('#shareB').onclick=async()=>{
+  const url='https://niall-po.github.io/chiphi-headsup/',b=$('#shareB'),done=t=>{b.textContent=t;setTimeout(()=>b.textContent='Share app',1600)};
+  try{if(navigator.share){await navigator.share({title:"Rocco's Coderot",url});return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(url);done('Link copied ✓')}catch(e){done(url.replace('https://',''))}
+};
 /* easter egg: tap Rocco in the title */
 function scream(){
   try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();
@@ -485,7 +492,7 @@ function box(){
   }
   const shortSide=Math.min(screen.width||9999,screen.height||9999);
   if(embedded&&shortSide<500&&physLandscape()&&h>shortSide*0.8){h=Math.round(shortSide*0.72)}
-  if(!embedded&&physLandscape()&&h>shortSide){h=shortSide}
+  if(!embedded&&shortSide<500&&innerWidth>innerHeight&&h>shortSide){h=shortSide}
   return {t,l,w,h};
 }
 function applyBox(){
