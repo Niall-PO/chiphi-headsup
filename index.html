@@ -6,15 +6,19 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Heads Up ΧΦ">
+<meta name="apple-mobile-web-app-title" content="Rocco's Coderot">
 <meta name="theme-color" content="#b3122e">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-180.png">
-<link rel="icon" href="icon-192.png">
-<title>Chi Phi Heads Up</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Figtree:wght@500;700;800&display=swap">
+<link rel="apple-touch-icon" sizes="180x180" href="rc-icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="rc-icon-192.png">
+<title>Rocco's Coderot</title>
+<link rel="preload" href="fonts/anton-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/figtree-700.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+@font-face{font-family:Anton;src:url(fonts/anton-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Figtree;src:url(fonts/figtree-500.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:Figtree;src:url(fonts/figtree-700.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:Figtree;src:url(fonts/figtree-800.woff2) format("woff2");font-weight:800;font-display:swap}
 /* VOICE: loud party game, chapter-house pride
    IDEA: a giant playing card held to your forehead
    PICTURE: the card itself, scarlet field, huge condensed name
@@ -32,7 +36,7 @@ body{margin:0;background:var(--red);color:var(--ink);font:16px/1.5 Figtree,syste
 .screen{display:none;min-height:100%;padding:calc(env(safe-area-inset-top) + 20px) max(5vw,16px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 24px) max(5vw,16px,env(safe-area-inset-left))}
 .screen.on{display:block}
 .wrap{max-width:720px;margin:0 auto}
-h1{font:400 clamp(40px,13vw,76px)/.95 Anton,Impact,sans-serif;margin:8px 0 4px;letter-spacing:.5px}
+h1{font:400 clamp(34px,10.5vw,72px)/.95 Anton,Impact,sans-serif;margin:8px 0 4px;letter-spacing:.5px}
 h1 span{display:block;font-size:.42em;line-height:1.1;margin-bottom:6px;color:var(--soft);letter-spacing:1px}
 h2{font:800 20px/1.2 Figtree,sans-serif;margin:24px 0 10px}
 p{margin:0 0 10px;color:var(--soft)}
@@ -119,7 +123,7 @@ textarea:focus{outline:3px solid var(--blue)}
 <div id="vis"></div>
 <section id="home" class="screen on"><div class="wrap">
   <div class="paneA">
-  <h1><span>Chi Phi · Mu</span>Heads Up</h1>
+  <h1><span>Chi Phi · Mu</span>Rocco's Coderot</h1>
   <p class="how">Tap right = got it · left = pass</p>
   <span class="lbl">Deck</span>
   <div class="decks" id="decks"></div>
