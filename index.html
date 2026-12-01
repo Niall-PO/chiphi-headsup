@@ -89,7 +89,7 @@ textarea:focus{outline:3px solid var(--blue)}
 #zones{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr}
 #zones button{all:unset;cursor:pointer;touch-action:none}
 #zones button.hit{background:rgba(255,255,255,.14)}
-#quit{all:unset;cursor:pointer;position:absolute;top:calc(env(safe-area-inset-top) + 6px);left:50%;transform:translateX(-50%);font:700 14px Figtree,system-ui,sans-serif;padding:10px 16px;border-radius:999px;background:rgba(0,0,0,.2);z-index:3}
+#quit{all:unset;cursor:pointer;position:absolute;top:calc(env(safe-area-inset-top) + 6px);left:50%;transform:translateX(-50%);font:700 14px Figtree,system-ui,sans-serif;padding:10px 16px;border-radius:999px;background:rgba(0,0,0,.28);z-index:6}
 #rot{position:absolute;inset:0;background:var(--red);display:none;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:24px;z-index:4}
 #rot.on{display:flex}
 #rot svg{width:110px;height:110px;margin-bottom:16px}
@@ -195,7 +195,7 @@ textarea:focus{outline:3px solid var(--blue)}
 
 <script>
 {
-const BUILD='f8746fb5f2';
+const BUILD='cee2464707';
 const ROOMS=['E Closet','Room 1','Room 2','Room 3','Room 4','Room 5','Room 6','Room 7','Room 8','Room 9','Room 10','Roofhouse','Basement Bar','Basement','Rock Room','Boiler Room','Front Room','Main Room','Library','Kitchen'];
 const $=s=>document.querySelector(s);
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
