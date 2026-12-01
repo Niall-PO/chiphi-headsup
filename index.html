@@ -68,7 +68,10 @@ p{margin:0 0 10px;color:var(--soft)}
 .tool:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .tool.on{background:#fff;color:var(--red)}
 .tool[disabled]{opacity:.45;cursor:default}
-#custN{flex:1 1 120px;min-height:48px;border:0;border-radius:12px;padding:0 14px;font:16px Figtree,system-ui,sans-serif;color:#111;background:#fff}
+label.secs{flex:1 1 150px;display:flex;align-items:center;background:#fff;border-radius:12px;min-height:48px;padding-right:14px;cursor:text}
+label.secs:focus-within{outline:3px solid var(--blue)}
+label.secs span{color:#666;font:700 15px Figtree,system-ui,sans-serif;flex:none}
+#custN{flex:1 1 auto;width:0;min-height:48px;border:0;outline:0;border-radius:12px;padding:0 10px 0 14px;font:16px Figtree,system-ui,sans-serif;color:#111;background:#fff}
 #home h1{margin-bottom:16px}
 .tilt{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;background:rgba(0,0,0,.16);border-radius:16px;padding:12px 14px;margin-top:12px}
 .tilt>div{flex:1 1 200px}.tilt b{display:block}
@@ -136,7 +139,7 @@ textarea:focus{outline:3px solid var(--blue)}
   </div><div class="paneB">
   <span class="lbl">Round length</span>
   <div class="row" id="times"></div>
-  <form class="row" id="cust" hidden style="margin-top:10px"><input id="custN" type="number" inputmode="numeric" min="10" max="900" placeholder="Seconds"><button class="btn" style="min-height:48px">Set</button></form>
+  <form class="row" id="cust" hidden style="margin-top:10px"><label class="secs"><input id="custN" type="number" inputmode="numeric" min="10" max="900" placeholder="90" aria-label="Round length in seconds"><span>seconds</span></label><button class="btn" style="min-height:48px">Set</button></form>
 
   <button class="btn big" id="go">Start</button>
   <div class="opts">
@@ -195,7 +198,7 @@ textarea:focus{outline:3px solid var(--blue)}
 
 <script>
 {
-const BUILD='81cf9809c3';
+const BUILD='d9a9675c30';
 const ROOMS=['E Closet','Room 1','Room 2','Room 3','Room 4','Room 5','Room 6','Room 7','Room 8','Room 9','Room 10','Roofhouse','Basement Bar','Basement','Rock Room','Boiler Room','Front Room','Main Room','Library','Kitchen'];
 const $=s=>document.querySelector(s);
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -466,9 +469,11 @@ async function cloudSave(){
     cloud=ref;cloudSave();
   }catch(e){}
 })();
-$('#cust').addEventListener('submit',e=>{e.preventDefault();const v=Math.round(+$('#custN').value);if(!(v>=10&&v<=900))return;secs=v;ls.set('cp_secs',secs);$('#cust').hidden=true;renderHome()});
+$('#custN').addEventListener('blur',()=>setTimeout(refit,60));
+$('#cust').addEventListener('submit',e=>{e.preventDefault();$('#custN').blur();const v=Math.round(+$('#custN').value);if(!(v>=10&&v<=900))return;secs=v;ls.set('cp_secs',secs);$('#cust').hidden=true;renderHome()});
+const typing=()=>{const a=document.activeElement;return !!(a&&a.tagName==='INPUT'&&a.closest('#home'))};
 function fitHome(){
-  const h=$('#home'),w=h.querySelector('.wrap');if(!h.classList.contains('on'))return;
+  const h=$('#home'),w=h.querySelector('.wrap');if(!h.classList.contains('on')||typing())return;
   w.style.zoom=1;
   h.classList.toggle('wide',h.clientWidth>h.clientHeight*1.25&&h.clientHeight<600);
   const vh=h.clientHeight,cs=getComputedStyle(h);
@@ -502,6 +507,7 @@ function box(){
   return {t,l,w,h};
 }
 function applyBox(){
+  if(typing())return;
   const b=box(),full=Math.abs(b.h-innerHeight)<2&&Math.abs(b.w-innerWidth)<2&&b.t<1&&b.l<1;
   if(full){['--vt','--vl','--vw','--vh'].forEach(k=>root.removeProperty(k))}
   else{root.setProperty('--vt',b.t+'px');root.setProperty('--vl',b.l+'px');root.setProperty('--vw',b.w+'px');root.setProperty('--vh',b.h+'px')}
