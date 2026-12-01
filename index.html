@@ -69,7 +69,7 @@ p{margin:0 0 10px;color:var(--soft)}
 .tool.on{background:#fff;color:var(--red)}
 .tool[disabled]{opacity:.45;cursor:default}
 #custN{flex:1 1 120px;min-height:48px;border:0;border-radius:12px;padding:0 14px;font:16px Figtree,system-ui,sans-serif;color:#111;background:#fff}
-.how{margin:4px 0 16px;font-weight:700}
+#home h1{margin-bottom:16px}
 .tilt{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;background:rgba(0,0,0,.16);border-radius:16px;padding:12px 14px;margin-top:12px}
 .tilt>div{flex:1 1 200px}.tilt b{display:block}
 .tilt .btn{min-height:44px;font-size:15px;padding:0 16px;margin-left:auto;flex:none}
@@ -102,7 +102,7 @@ textarea:focus{outline:3px solid var(--blue)}
 #home.wide .wrap{max-width:1000px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:center}
   #home.wide .paneB{margin-top:0}
   #home.wide h1{font-size:clamp(34px,9vh,56px)}
-  #home.wide .how{margin:2px 0 12px}
+  #home.wide h1{margin-bottom:10px}
   #home.wide .deck{padding:10px 14px}
   #home.wide .deck b{font-size:clamp(20px,5.2vh,26px)}
   #home.wide .chip{min-height:38px;padding:0 13px}
@@ -131,7 +131,6 @@ textarea:focus{outline:3px solid var(--blue)}
 <section id="home" class="screen on"><div class="wrap">
   <div class="paneA">
   <h1><span>Chi Phi · Mu</span><span id="rocco" role="button" tabindex="-1">Rocco</span>'s Coderot</h1>
-  <p class="how">Tap right = got it · left = pass</p>
   <span class="lbl">Deck</span>
   <div class="decks" id="decks"></div>
   </div><div class="paneB">
@@ -196,7 +195,7 @@ textarea:focus{outline:3px solid var(--blue)}
 
 <script>
 {
-const BUILD='d1d0e635a3';
+const BUILD='219219fc57';
 const ROOMS=['E Closet','Room 1','Room 2','Room 3','Room 4','Room 5','Room 6','Room 7','Room 8','Room 9','Room 10','Roofhouse','Basement Bar','Basement','Rock Room','Boiler Room','Front Room','Main Room','Library','Kitchen'];
 const $=s=>document.querySelector(s);
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -315,12 +314,12 @@ async function enableTilt(pre){
     await new Promise(r=>setTimeout(r,700));removeEventListener('deviceorientation',probe);
     if(!got)throw 0;
     tiltOn=true;addEventListener('deviceorientation',onTilt);
-    $('#tiltB').textContent='Tilt: on';$('#tiltB').classList.add('on');$('.how').textContent='Tip down = got it · up = pass';
+    $('#tiltB').textContent='Tilt: on';$('#tiltB').classList.add('on');
   }catch(e){
     $('#tiltB').textContent='Tilt: unavailable';$('#tiltB').disabled=true;
   }
 }
-$('#tiltB').onclick=()=>{if(tiltOn){tiltOn=false;removeEventListener('deviceorientation',onTilt);$('#tiltB').textContent='Tilt: off';$('#tiltB').classList.remove('on');$('.how').textContent='Tap right = got it · left = pass';triedTilt=true}else enableTilt()};
+$('#tiltB').onclick=()=>{if(tiltOn){tiltOn=false;removeEventListener('deviceorientation',onTilt);$('#tiltB').textContent='Tilt: off';$('#tiltB').classList.remove('on');triedTilt=true}else enableTilt()};
 
 /* game */
 let cards=[],i=0,res=[],left=0,timer=null,state='idle',armed=false,lock=false,wake=null;
