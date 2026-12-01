@@ -188,7 +188,7 @@ textarea:focus{outline:3px solid var(--blue)}
 
 <script>
 {
-const BUILD='5c6b82c951';
+const BUILD='765fe85635';
 const ROOMS=['E Closet','Room 1','Room 2','Room 3','Room 4','Room 5','Room 6','Room 7','Room 8','Room 9','Room 10','Roofhouse','Basement Bar','Basement','Rock Room','Boiler Room','Front Room','Main Room','Library','Kitchen'];
 const $=s=>document.querySelector(s);
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -229,7 +229,7 @@ function renderHome(){
 }
 $('#decks').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;if(b.classList.contains('lk')){openLock(b.dataset.d);return}deck=b.dataset.d;ls.set('cp_deck',deck);renderHome()};
 $('#times').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;if(b.dataset.t==='custom'){$('#cust').hidden=false;$('#custN').focus();return}$('#cust').hidden=true;secs=+b.dataset.t;ls.set('cp_secs',secs);renderHome()};
-function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0);if(id==='home')setTimeout(()=>typeof fitHome==='function'&&fitHome(),0)}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0);if(id==='home')setTimeout(()=>refit(),0)}
 
 /* roster editing */
 function clean(txt){
@@ -465,7 +465,8 @@ function applyBox(){
   const b=box(),full=Math.abs(b.h-innerHeight)<2&&Math.abs(b.w-innerWidth)<2&&b.t<1&&b.l<1;
   if(full){['--vt','--vl','--vw','--vh'].forEach(k=>root.removeProperty(k))}
   else{root.setProperty('--vt',b.t+'px');root.setProperty('--vl',b.l+'px');root.setProperty('--vw',b.w+'px');root.setProperty('--vh',b.h+'px')}
-  window.scrollTo(0,0);
+  /* only the fixed screens (home, game) get reset; scrollable ones (results, editors) keep their position */
+  if(state!=='idle'||$('#home').classList.contains('on'))window.scrollTo(0,0);
   fitHome();if(state!=='idle')fit();
 }
 function measure(){
@@ -475,10 +476,10 @@ function measure(){
   io=new IntersectionObserver(es=>{const e=es[es.length-1];if(e){ioRect=e.intersectionRect;applyBox()}},{threshold:Array.from({length:101},(_,k)=>k/100)});
   io.observe(vis);
 }
-let fitTs=[];const refit=()=>{fitTs.forEach(clearTimeout);measure();fitTs=[120,350,700,1200].map(d=>setTimeout(measure,d))};
+let fitTs=[];const refit=()=>{if(state==='idle'&&!$('#home').classList.contains('on'))return;fitTs.forEach(clearTimeout);measure();fitTs=[120,350,700,1200].map(d=>setTimeout(measure,d))};
 addEventListener('resize',refit);addEventListener('orientationchange',refit);
 try{screen.orientation&&screen.orientation.addEventListener('change',refit)}catch(e){}
-window.visualViewport&&(visualViewport.addEventListener('resize',refit),visualViewport.addEventListener('scroll',applyBox));
+window.visualViewport&&(visualViewport.addEventListener('resize',refit),visualViewport.addEventListener('scroll',()=>{if(state!=='idle'||$('#home').classList.contains('on'))applyBox()}));
 new MutationObserver(()=>fitHome()).observe($('#home'),{subtree:true,childList:true,attributes:true,attributeFilter:['hidden']});
 document.fonts&&document.fonts.ready.then(refit);
 renderHome();refit();
