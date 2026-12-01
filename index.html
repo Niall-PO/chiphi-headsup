@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Heads Up ΧΦ">
+<meta name="theme-color" content="#b3122e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Chi Phi Heads Up</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Figtree:wght@500;700;800&display=swap">
+<style>
+/* VOICE: loud party game, chapter-house pride
+   IDEA: a giant playing card held to your forehead
+   PICTURE: the card itself, scarlet field, huge condensed name
+   COLOUR and TYPE: Chi Phi scarlet + royal blue, white; Anton for cards, Figtree for UI
+   LAYOUT: home = deck picker over full-bleed scarlet; play = full-screen card, landscape */
+:root{color-scheme:light dark;--red:#b3122e;--red2:#8c0c22;--blue:#1d3f9e;--ink:#fff;--soft:rgba(255,255,255,.78);--ok:#14a05a;--pass:#f29a16}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overscroll-behavior:none;max-width:100%;overflow-x:hidden}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+img,svg,textarea,input{max-width:100%}
+button,.chip,.deck{touch-action:manipulation}
+.btn,.chip,.deck,#zones button,#quit{box-sizing:border-box!important}
+html.playing,html.playing body{overflow:hidden;position:fixed;inset:0;width:100%;touch-action:none}
+body{margin:0;background:var(--red);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none}
+.screen{display:none;min-height:100%;padding:calc(env(safe-area-inset-top) + 20px) max(5vw,16px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 24px) max(5vw,16px,env(safe-area-inset-left))}
+.screen.on{display:block}
+.wrap{max-width:720px;margin:0 auto}
+h1{font:400 clamp(40px,13vw,76px)/.95 Anton,Impact,sans-serif;margin:8px 0 4px;letter-spacing:.5px}
+h1 span{display:block;font-size:.42em;line-height:1.1;margin-bottom:6px;color:var(--soft);letter-spacing:1px}
+h2{font:800 20px/1.2 Figtree,sans-serif;margin:24px 0 10px}
+p{margin:0 0 10px;color:var(--soft)}
+.decks{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,148px),1fr))}
+.deck{all:unset;cursor:pointer;display:block;background:#fff;color:#1a1a1a;border-radius:18px;padding:18px 18px 16px;box-shadow:0 6px 0 var(--red2);position:relative;min-height:0;transition:transform .12s;overflow:hidden}
+.deck:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.deck.sel{background:var(--blue);color:#fff;box-shadow:0 6px 0 #0f2566}
+.deck b{display:block;font:400 clamp(22px,6.4vw,30px)/1.05 Anton,Impact,sans-serif;letter-spacing:.3px;overflow-wrap:anywhere}
+.deck small{display:block;margin-top:8px;font-size:14px;opacity:.75}
+.deck small{font:800 15px Figtree,system-ui,sans-serif}.deck i{position:absolute;right:16px;top:14px;font:800 13px Figtree,system-ui,sans-serif;font-style:normal;opacity:.65}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row>.btn{flex:1 1 auto}
+.chip{all:unset;cursor:pointer;min-height:44px;padding:0 16px;white-space:nowrap;display:inline-flex;align-items:center;border-radius:999px;border:2px solid rgba(255,255,255,.5);font-weight:700}
+.chip.sel{background:#fff;color:var(--red);border-color:#fff}
+.chip:focus-visible,.btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.btn{all:unset;cursor:pointer;text-align:center;min-height:56px;padding:0 24px;display:flex;align-items:center;justify-content:center;border-radius:16px;font:800 18px Figtree,system-ui,sans-serif;background:#fff;color:var(--red);box-shadow:0 5px 0 var(--red2)}
+.btn.big{width:100%;font:400 30px Anton,Impact,sans-serif;letter-spacing:1px;min-height:72px;margin-top:24px}
+.btn.ghost{background:transparent;color:#fff;box-shadow:none;border:2px solid rgba(255,255,255,.5);min-height:48px;font-size:15px;padding:0 14px}
+.note{font-size:14px;color:var(--soft);margin-top:10px}
+#cust[hidden]{display:none}
+#pin{flex:1 1 140px;min-height:48px;border:0;border-radius:12px;padding:0 14px;font:20px Figtree,system-ui,sans-serif;letter-spacing:4px;color:#111;background:#fff}
+.deck.lk{background:rgba(255,255,255,.22);color:#fff;box-shadow:0 6px 0 var(--red2)}
+.deck.lk small{opacity:.9}
+.lbl{display:block;font:700 13px Figtree,system-ui,sans-serif;color:var(--soft);margin:0 0 6px}
+.paneB .lbl{margin-top:2px}
+.opts{display:grid;gap:12px;margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.22)}
+.tool{all:unset;box-sizing:border-box;cursor:pointer;touch-action:manipulation;min-height:40px;padding:0 14px;display:inline-flex;align-items:center;border-radius:10px;background:rgba(0,0,0,.2);font:700 15px Figtree,system-ui,sans-serif;white-space:nowrap}
+.tool:active{background:rgba(0,0,0,.32)}
+.tool:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.tool.on{background:#fff;color:var(--red)}
+.tool[disabled]{opacity:.45;cursor:default}
+#custN{flex:1 1 120px;min-height:48px;border:0;border-radius:12px;padding:0 14px;font:16px Figtree,system-ui,sans-serif;color:#111;background:#fff}
+.how{margin:4px 0 16px;font-weight:700}
+.tilt{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;background:rgba(0,0,0,.16);border-radius:16px;padding:12px 14px;margin-top:12px}
+.tilt>div{flex:1 1 200px}.tilt b{display:block}
+.tilt .btn{min-height:44px;font-size:15px;padding:0 16px;margin-left:auto;flex:none}
+textarea{width:100%;min-height:46vh;border:0;border-radius:16px;padding:14px;font:16px/1.5 Figtree,sans-serif;color:#111;background:#fff;resize:vertical;-webkit-user-select:text;user-select:text}
+textarea:focus{outline:3px solid var(--blue)}
+/* play */
+#play{position:fixed;top:var(--vt,0px);left:var(--vl,0px);width:var(--vw,100%);height:var(--vh,100%);padding:0;display:none;background:var(--blue);overflow:hidden;touch-action:none;overscroll-behavior:none;-webkit-touch-callout:none}
+#play.on{display:block}
+#card{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:6vh 6vw;text-align:center}
+#word{font:400 120px/1 Anton,Impact,sans-serif;letter-spacing:.5px;white-space:nowrap;text-transform:uppercase}
+#word.wrapok{white-space:normal;text-wrap:balance}
+#hud{position:absolute;top:calc(env(safe-area-inset-top) + 10px);left:0;right:0;display:flex;justify-content:space-between;padding:0 max(18px,env(safe-area-inset-left));font:800 22px Figtree,system-ui,sans-serif;pointer-events:none}
+#tag{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 10px);left:0;right:0;display:flex;justify-content:space-between;padding:0 max(18px,env(safe-area-inset-left));font:800 15px Figtree,system-ui,sans-serif;color:var(--soft);pointer-events:none}
+#tag span{background:rgba(0,0,0,.18);padding:6px 12px;border-radius:999px}
+#tlt{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 52px);left:0;right:0;text-align:center;font:700 13px Figtree,system-ui,sans-serif;color:var(--soft);pointer-events:none}
+#play.ok{background:var(--ok)}#play.pass{background:var(--pass)}#play.wait{background:var(--red)}
+#zones{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr}
+#zones button{all:unset;cursor:pointer;touch-action:none}
+#zones button.hit{background:rgba(255,255,255,.14)}
+#quit{all:unset;cursor:pointer;position:absolute;top:calc(env(safe-area-inset-top) + 6px);left:50%;transform:translateX(-50%);font:700 14px Figtree,system-ui,sans-serif;padding:10px 16px;border-radius:999px;background:rgba(0,0,0,.2);z-index:3}
+#rot{position:absolute;inset:0;background:var(--red);display:none;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:24px;z-index:4}
+#rot.on{display:flex}
+#rot svg{width:110px;height:110px;margin-bottom:16px}
+@media (prefers-reduced-motion:no-preference){#play{transition:background .15s}#word{animation:pop .22s ease-out}}
+@media(max-width:380px){.screen{padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}h2{margin-top:20px}.deck{padding:14px 14px 12px}}
+#home.on{position:fixed;top:var(--vt,0px);left:var(--vl,0px);width:var(--vw,100%);height:var(--vh,100%);min-height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 12px) max(16px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 12px) max(16px,env(safe-area-inset-left))}
+#home .wrap{width:100%;max-width:720px;margin:0;transform-origin:center center}
+#home .paneB{margin-top:18px}
+#home .paneB #times{margin-bottom:0}
+#home.wide .wrap{max-width:1000px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:center}
+  #home.wide .paneB{margin-top:0}
+  #home.wide h1{font-size:clamp(34px,9vh,56px)}
+  #home.wide .how{margin:2px 0 12px}
+  #home.wide .deck{padding:10px 14px}
+  #home.wide .deck b{font-size:clamp(20px,5.2vh,26px)}
+  #home.wide .chip{min-height:38px;padding:0 13px}
+  #home.wide .opts{margin-top:10px;padding-top:10px;gap:8px}
+  #home.wide .tool{min-height:34px;font-size:14px}
+  #home.wide .btn.big{min-height:56px;margin-top:12px;font-size:26px}
+@keyframes pop{from{transform:scale(.85);opacity:.4}to{transform:none;opacity:1}}
+.res{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.res li{background:#fff;color:#111;border-radius:12px;padding:10px 14px;font-weight:700;display:flex;justify-content:space-between;gap:10px}
+.res li.p{background:rgba(255,255,255,.22);color:#fff;font-weight:500}
+.res li span{overflow-wrap:anywhere}.res li em{font-style:normal;font-size:13px;opacity:.7;flex:none}
+.score{font:400 clamp(80px,26vw,150px)/1 Anton,Impact,sans-serif;margin:6px 0 0}
+#vis{position:fixed;inset:0;pointer-events:none;visibility:hidden}
+</style>
+</head>
+<body>
+
+<div id="vis"></div>
+<section id="home" class="screen on"><div class="wrap">
+  <div class="paneA">
+  <h1><span>Chi Phi · Mu</span>Heads Up</h1>
+  <p class="how">Tap right = got it · left = pass</p>
+  <span class="lbl">Deck</span>
+  <div class="decks" id="decks"></div>
+  </div><div class="paneB">
+  <span class="lbl">Round length</span>
+  <div class="row" id="times"></div>
+  <form class="row" id="cust" hidden style="margin-top:10px"><input id="custN" type="number" inputmode="numeric" min="10" max="900" placeholder="Seconds"><button class="btn" style="min-height:48px">Set</button></form>
+
+  <button class="btn big" id="go">Start</button>
+  <div class="opts">
+    <div><span class="lbl">Edit cards</span><div class="row">
+      <button class="tool" id="editR">Brothers</button>
+      <button class="tool" id="editH">The House</button>
+      <button class="tool" id="editL">Chapter Lore</button>
+    </div></div>
+    <div><span class="lbl">Options</span><div class="row">
+      <button class="tool" id="tiltB">Tilt: off</button>
+      <button class="tool" id="clrH">Reset seen cards</button>
+    </div></div>
+  </div>
+  </div>
+</div></section>
+
+<section id="lock" class="screen"><div class="wrap">
+  <h1 style="font-size:44px">Chapter passcode</h1>
+  <form id="lockF" class="row" autocomplete="off">
+    <input id="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="12" placeholder="Passcode" aria-label="Passcode">
+    <button class="btn" style="min-height:48px">Unlock</button>
+  </form>
+  <p class="note" id="pinE" role="alert" style="color:#fff;font-weight:700;min-height:1.5em"></p>
+  <button class="btn ghost" id="lockX">Cancel</button>
+</div></section>
+<section id="edit" class="screen"><div class="wrap">
+  <h1 id="edT" style="font-size:44px">Brothers</h1>
+  <p id="edS">One card per line</p>
+  <textarea id="ta" spellcheck="false" placeholder="First Last&#10;First Last&#10;…"></textarea>
+  <p class="note" id="cnt"></p>
+  <div class="row">
+    <button class="btn" id="save">Save</button>
+    <button class="btn ghost" id="reset">Restore original</button>
+    <button class="btn ghost" id="back">Cancel</button>
+  </div>
+</div></section>
+
+<section id="done" class="screen"><div class="wrap">
+  <p style="margin-top:12px;font-weight:700">Round over</p>
+  <div class="score" id="score">0</div>
+  <p id="sub"></p>
+  <ul class="res" id="list"></ul>
+  <button class="btn big" id="again">Play again</button>
+  <button class="btn ghost" id="home2" style="width:100%;margin-top:12px">Change deck</button>
+</div></section>
+
+<div id="play">
+  <div id="card"><div id="word"></div></div>
+  <div id="zones"><button id="zP" aria-label="Pass"></button><button id="zC" aria-label="Got it"></button></div>
+  <div id="hud"><span id="clock">60</span><span id="pts">0</span></div>
+  <button id="quit">End round</button>
+  <div id="tlt"></div><div id="tag"><span>◀ Pass</span><span>Got it ▶</span></div>
+  <div id="rot"><svg viewBox="0 0 100 100" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"><rect x="32" y="14" width="36" height="62" rx="7"/><path d="M20 84a40 40 0 0 0 60 0M74 78l6 6-8 3"/></svg><b style="font-size:22px">Turn sideways</b></div>
+</div>
+
+<script>
+{
+const ROOMS=['Room 1','Room 2','Room 3','Room 4','Room 5','Room 6','Room 7','Room 8','Room 9','Room 10','Roofhouse','Basement Bar','Basement','Rock Room','Boiler Room','Front Room','Main Room','Library','Kitchen'];
+const $=s=>document.querySelector(s);
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+/* Brothers and Chapter Lore ship encrypted; the chapter passcode unlocks them once per device. */
+const LOCKED={"s": "9Bm+TAxsTd8lY5Q4FJUDAg==", "i": "C1S1kSt52+9ZvJHf", "c": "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", "n": 310000};
+let BROS=ls.get('cp_defB',[]),LORE=ls.get('cp_defL',[]);
+let roster=ls.get('cp_roster',[]);
+let rooms=ls.get('cp_rooms',ROOMS.slice());
+let lore=ls.get('cp_lore',[]);
+const unlocked=()=>BROS.length>0||roster.length>0;
+async function unlock(code){
+  const u=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),enc=new TextEncoder();
+  const base=await crypto.subtle.importKey('raw',enc.encode(code),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:u(LOCKED.s),iterations:LOCKED.n,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  const out=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u(LOCKED.i)},key,u(LOCKED.c))));
+  BROS=out.b;LORE=out.l;ls.set('cp_defB',BROS);ls.set('cp_defL',LORE);
+  if(!roster.length){roster=BROS.slice();ls.set('cp_roster',roster)}
+  if(!lore.length){lore=LORE.slice();ls.set('cp_lore',lore)}
+}
+let deck=ls.get('cp_deck',unlocked()?'brothers':'house'),secs=ls.get('cp_secs',60);
+let tiltOn=false,triedTilt=false,editing='roster';
+
+const TIMES=[15,30,45,60,90,120,180,300];
+const fmt=t=>t%60?(t>60?Math.floor(t/60)+':'+String(t%60).padStart(2,'0'):t+'s'):(t/60)+'m';
+const DECKS=[
+ {id:'brothers',name:'Brothers',get:()=>roster,desc:n=>n?n+' names':'Add roster first'},
+ {id:'house',name:'The House',get:()=>rooms,desc:n=>n+' rooms & spots'},
+ {id:'lore',name:'Chapter Lore',get:()=>lore,desc:n=>n+' inside jokes'},
+ {id:'mix',name:'Everything',get:()=>roster.concat(rooms,lore),desc:n=>n+' cards'}
+];
+function renderHome(){
+  $('#decks').innerHTML=DECKS.map(d=>{const n=d.get().length,lk=!unlocked()&&(d.id==='brothers'||d.id==='lore');return `<button class="deck${d.id===deck?' sel':''}${lk?' lk':''}" data-d="${d.id}"><b>${d.name}</b><small>${lk?'Locked':n}</small></button>`}).join('');
+  $('#times').innerHTML=TIMES.map(t=>`<button class="chip${t===secs?' sel':''}" data-t="${t}">${t<60?t+'s':(t/60)+'m'}</button>`).join('')+`<button class="chip${TIMES.includes(secs)?'':' sel'}" data-t="custom">${TIMES.includes(secs)?'Custom':fmt(secs)}</button>`;
+}
+$('#decks').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;if(b.classList.contains('lk')){openLock(b.dataset.d);return}deck=b.dataset.d;ls.set('cp_deck',deck);renderHome()};
+$('#times').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;if(b.dataset.t==='custom'){$('#cust').hidden=false;$('#custN').focus();return}$('#cust').hidden=true;secs=+b.dataset.t;ls.set('cp_secs',secs);renderHome()};
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0);if(id==='home')setTimeout(()=>typeof fitHome==='function'&&fitHome(),0)}
+
+/* roster editing */
+function clean(txt){
+  const seen=new Set(),out=[];
+  for(let l of txt.split(/[\n,;]+/)){
+    l=l.replace(/\S+@\S+/g,'').replace(/\(.*?\)/g,'').replace(/\b\d{3,}\b/g,'').replace(/\s+/g,' ').trim();
+    if(editing==='roster'&&/^(member|members|officer|admin|president|vice president|treasurer|secretary|alpha|beta|gamma|delta|epsilon|position|name|role|joined.*|active|alumni|new member|message|view profile)$/i.test(l))continue;
+    if(l.length<2)continue;
+    const k=l.toLowerCase();if(seen.has(k))continue;seen.add(k);out.push(l);
+  }return out;
+}
+function openEdit(which){
+  editing=which;
+  $('#edT').textContent={roster:'Brothers',rooms:'The House',lore:'Chapter Lore'}[which];
+  $('#edS').textContent={roster:'One card per line',rooms:'One card per line',lore:'One card per line'}[which];
+  $('#ta').value={roster,rooms,lore}[which].join('\n');count();show('edit');
+}
+function count(){const n=clean($('#ta').value).length;$('#cnt').textContent=n+' card'+(n===1?'':'s')}
+$('#ta').oninput=count;
+$('#editR').onclick=()=>unlocked()?openEdit('roster'):openLock('brothers');$('#editH').onclick=()=>openEdit('rooms');$('#editL').onclick=()=>unlocked()?openEdit('lore'):openLock('lore');
+/* passcode screen */
+let lockNext='brothers';
+function openLock(next){lockNext=next||'brothers';$('#pin').value='';$('#pinE').textContent='';show('lock');setTimeout(()=>$('#pin').focus(),50)}
+$('#lockF').addEventListener('submit',async e=>{
+  e.preventDefault();const b=$('#lockF .btn');b.disabled=true;b.textContent='Checking…';$('#pinE').textContent='';
+  try{await unlock($('#pin').value.trim());deck=lockNext==='lore'?'lore':'brothers';ls.set('cp_deck',deck);if(typeof cloudSave==='function')cloudSave();renderHome();show('home')}
+  catch(err){$('#pinE').textContent='Wrong passcode';$('#pin').select()}
+  b.disabled=false;b.textContent='Unlock';
+});
+$('#lockX').onclick=()=>show('home');
+$('#save').onclick=()=>{const v=clean($('#ta').value);if(editing==='roster'){roster=v;ls.set('cp_roster',v);if(v.length)deck='brothers'}else if(editing==='rooms'){rooms=v;ls.set('cp_rooms',v)}else{lore=v;ls.set('cp_lore',v)}ls.set('cp_lat',Date.now());cloudSave();renderHome();show('home')};
+$('#reset').onclick=()=>{if(editing!=='rooms'&&!BROS.length){openLock(editing==='lore'?'lore':'brothers');return}$('#ta').value=({roster:BROS,rooms:ROOMS,lore:LORE}[editing]).join('\n');count()};
+$('#back').onclick=()=>show('home');
+
+/* audio */
+let ac;
+function beep(f,d=.12,type='sine',v=.25){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+const sOk=()=>{beep(660,.1,'triangle');setTimeout(()=>beep(990,.16,'triangle'),90)},sPass=()=>beep(220,.25,'sawtooth',.15),sTick=()=>beep(880,.06,'square',.1),sEnd=()=>{beep(523,.2);setTimeout(()=>beep(392,.2),180);setTimeout(()=>beep(262,.45),360)};
+
+/* tilt */
+async function enableTilt(pre){
+  try{
+    if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){
+      const r=await (pre||DeviceOrientationEvent.requestPermission());if(r!=='granted')throw 0;
+    }
+    if(typeof DeviceOrientationEvent==='undefined')throw 0;
+    let got=false;const probe=e=>{if(e.gamma!=null)got=true};
+    addEventListener('deviceorientation',probe);
+    await new Promise(r=>setTimeout(r,700));removeEventListener('deviceorientation',probe);
+    if(!got)throw 0;
+    tiltOn=true;addEventListener('deviceorientation',onTilt);
+    $('#tiltB').textContent='Tilt: on';$('#tiltB').classList.add('on');$('.how').textContent='Tip down = got it · up = pass';
+  }catch(e){
+    $('#tiltB').textContent='Tilt: unavailable';$('#tiltB').disabled=true;
+  }
+}
+$('#tiltB').onclick=()=>{if(tiltOn){tiltOn=false;removeEventListener('deviceorientation',onTilt);$('#tiltB').textContent='Tilt: off';$('#tiltB').classList.remove('on');$('.how').textContent='Tap right = got it · left = pass';triedTilt=true}else enableTilt()};
+
+/* game */
+let cards=[],i=0,res=[],left=0,timer=null,state='idle',armed=false,lock=false,wake=null;
+function clk(t){return t>=60?Math.floor(t/60)+':'+String(t%60).padStart(2,'0'):String(t)}
+function shuffle(a){a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.random()*(k+1)|0;[a[k],a[j]]=[a[j],a[k]]}return a}
+/* play history: every card shown, oldest first, shared across decks and rounds */
+let hist=ls.get('cp_hist',[]);
+function markShown(t){const k=hist.indexOf(t);if(k>-1)hist.splice(k,1);hist.push(t);if(hist.length>600)hist=hist.slice(-600);ls.set('cp_hist',hist)}
+function freshOrder(pool,avoid=[]){
+  /* never-shown cards first (shuffled), then shown cards from least to most recent,
+     lightly shuffled within small groups so the order doesn't feel fixed */
+  const pos=new Map(hist.map((t,k)=>[t,k])),unseen=[],seen=[];
+  for(const t of pool)(pos.has(t)?seen:unseen).push(t);
+  seen.sort((a,b)=>pos.get(a)-pos.get(b));
+  const out=shuffle(unseen);
+  for(let k=0;k<seen.length;k+=4)out.push(...shuffle(seen.slice(k,k+4)));
+  /* keep anything in `avoid` (e.g. the last few cards) away from the front */
+  const head=out.filter(t=>!avoid.includes(t)),tail=out.filter(t=>avoid.includes(t));
+  return head.concat(tail);
+}
+function fit(){
+  const w=$('#word'),box=$('#card');w.classList.remove('wrapok');
+  let s=Math.min(innerHeight*.42,innerWidth*.2);w.style.fontSize=s+'px';
+  const max=box.clientWidth*.9;
+  while(w.scrollWidth>max&&s>40){s-=4;w.style.fontSize=s+'px'}
+  if(w.scrollWidth>max){w.classList.add('wrapok')}
+}
+function setWord(t){const w=$('#word');w.textContent=t;w.style.animation='none';void w.offsetWidth;w.style.animation='';fit()}
+function needRotate(){const p=$('#play');return tiltOn&&p.clientHeight>p.clientWidth}
+function checkRot(){$('#rot').classList.toggle('on',state!=='idle'&&needRotate());if(state!=='idle')fit()}
+addEventListener('resize',checkRot);
+async function start(){
+  const d=DECKS.find(x=>x.id===deck);
+  if(!d.get().length){if(!unlocked())openLock(deck);else openEdit(deck==='lore'?'lore':'roster');return}
+  /* ask for motion access first, synchronously inside the tap, so iOS shows its prompt */
+  let pre=null;
+  if(!tiltOn&&!triedTilt&&typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){try{pre=DeviceOrientationEvent.requestPermission()}catch(e){}}
+  /* go as full screen as the browser allows (Android, iPad, desktop; iPhone needs Add to Home Screen) */
+  try{const el=document.documentElement,fs=el.requestFullscreen||el.webkitRequestFullscreen;if(fs&&!document.fullscreenElement&&!document.webkitFullscreenElement){const r=fs.call(el,{navigationUI:'hide'});r&&r.catch&&r.catch(()=>{})}}catch(e){}
+  if(!tiltOn&&!triedTilt&&typeof DeviceOrientationEvent!=='undefined'){triedTilt=true;await enableTilt(pre)}
+  try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}
+  cards=freshOrder([...new Set(d.get())]);i=0;res=[];left=secs;armed=false;lock=false;
+  try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+  try{wake=await navigator.wakeLock?.request('screen')}catch(e){}
+  $('#play').classList.add('on');$('#play').className='on wait';
+  $('#tlt').textContent='';
+  document.documentElement.classList.add('playing');
+  $('#pts').textContent='0';$('#clock').textContent=clk(left);
+  state='count';refit();checkRot();
+  let c=3;setWord('Forehead!');
+  await new Promise(r=>setTimeout(r,1200));
+  const cd=setInterval(()=>{if(state!=='count'){clearInterval(cd);return}
+    if(c>0){if(!needRotate()){setWord(String(c));sTick();c--}}
+    else{clearInterval(cd);state='play';$('#play').className='on';next(true);
+      timer=setInterval(()=>{left--;$('#clock').textContent=clk(left);if(left<=5&&left>0)sTick();if(left<=0)end()},1000)}
+  },900);
+}
+function next(first){
+  if(!first)i++;
+  if(i>=cards.length){
+    /* whole deck used this round: deal it again, oldest first, never repeating the last few */
+    const pool=[...new Set(cards)],recent=cards.slice(-Math.min(5,Math.floor(pool.length/2)));
+    cards=cards.concat(freshOrder(pool,recent));
+  }
+  setWord(cards[i]);markShown(cards[i]);
+}
+function act(ok){
+  if(state!=='play'||lock)return;
+  lock=true;res.push({t:cards[i],ok});
+  $('#pts').textContent=res.filter(r=>r.ok).length;
+  $('#play').className='on '+(ok?'ok':'pass');setWord(ok?'Correct!':'Pass');ok?sOk():sPass();
+  setTimeout(()=>{if(state!=='play')return;$('#play').className='on';next();lock=false},450);
+}
+function onTilt(e){
+  if(state!=='play'||e.gamma==null)return;
+  const g=Math.abs(e.gamma),b=Math.abs(e.beta);
+  if(g>62){armed=true;return}
+  if(armed&&!lock&&g<32){armed=false;act(b>90)}
+}
+function stop(){try{(document.fullscreenElement||document.webkitFullscreenElement)&&(document.exitFullscreen||document.webkitExitFullscreen).call(document).catch?.(()=>{})}catch(e){}document.documentElement.classList.remove('playing');state='idle';clearInterval(timer);$('#play').className='';$('#rot').classList.remove('on');try{wake&&wake.release()}catch(e){}wake=null}
+function end(){
+  stop();sEnd();cloudSave();
+  const n=res.filter(r=>r.ok).length;
+  $('#score').textContent=n;
+  $('#sub').textContent=`${n} got · ${res.length-n} passed`;
+  $('#list').innerHTML=res.map(r=>`<li class="${r.ok?'':'p'}"><span></span><em>${r.ok?'Got it':'Pass'}</em></li>`).join('')||'<li class="p">No cards played</li>';
+  [...$('#list').querySelectorAll('li span')].forEach((s,k)=>s.textContent=res[k].t);
+  show('done');
+}
+for(const [id,ok] of [['#zP',false],['#zC',true]]){
+  const z=$(id);
+  z.addEventListener('pointerdown',e=>{e.preventDefault();z.classList.add('hit');setTimeout(()=>z.classList.remove('hit'),120);act(ok)},{passive:false});
+  z.addEventListener('click',e=>e.preventDefault());
+}
+$('#play').addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+$('#play').addEventListener('contextmenu',e=>e.preventDefault());
+$('#quit').onclick=e=>{e.stopPropagation();if(state==='play')end();else{stop();show('home')}};
+addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key===' ')act(true);if(e.key==='ArrowLeft')act(false);if(e.key==='Escape'&&state!=='idle')$('#quit').click()});
+$('#go').onclick=start;$('#again').onclick=start;$('#home2').onclick=()=>{renderHome();show('home')};
+document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'&&state!=='idle'){try{wake=await navigator.wakeLock?.request('screen')}catch(e){}}});
+$('#clrH').onclick=()=>{hist=[];ls.set('cp_hist',hist);cloudSave();const b=$('#clrH');b.textContent='Cleared ✓';setTimeout(()=>b.textContent='Reset seen cards',1400)};
+/* Cloud sync: when opened inside Claude by someone signed in who can save,
+   history and edited lists live in their private per-person store, so they
+   survive code updates, cleared browsers and switching phones.
+   Everywhere else (hosted link, signed-out viewers) localStorage is used. */
+let cloud=null,saving=false,again=false;
+async function cloudSave(){
+  if(!cloud)return;
+  if(saving){again=true;return}
+  saving=true;
+  try{await cloud.set({hist:hist.slice(-600),roster,rooms,lore,lat:ls.get('cp_lat',0),ver:ls.get('cp_ver',1),at:Date.now()})}catch(e){if(e&&e.code==='invalid_argument'||e&&e.code==='revoked')cloud=null}
+  saving=false;if(again){again=false;cloudSave()}
+}
+(async()=>{
+  try{
+    if(!window.claude||typeof claude.use!=='function')return;
+    const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
+    if(!db||!user)return;
+    const id=await user.id();if(!id)return;
+    const ref=db.doc('data/users/'+id+'/state');
+    const snap=await ref.get();
+    if(snap.exists){
+      const d=snap.data()||{},str=a=>Array.isArray(a)?a.filter(x=>typeof x==='string'):null;
+      /* history: union of both, local copy counts as more recent */
+      const remote=str(d.hist)||[],merged=[],seen=new Set();
+      for(const t of remote.concat(hist).reverse())if(!seen.has(t)){seen.add(t);merged.push(t)}
+      hist=merged.reverse().slice(-600);ls.set('cp_hist',hist);
+      /* lists: whichever side was edited most recently wins */
+      if((+d.lat||0)>ls.get('cp_lat',0)){
+        if(str(d.roster)&&d.roster.length)roster=str(d.roster);
+        if(str(d.rooms)&&d.rooms.length)rooms=str(d.rooms);
+        if(str(d.lore)&&d.lore.length)lore=str(d.lore);
+        ls.set('cp_roster',roster);ls.set('cp_rooms',rooms);ls.set('cp_lore',lore);ls.set('cp_lat',+d.lat);
+      }
+      renderHome();
+    }
+    cloud=ref;cloudSave();
+  }catch(e){}
+})();
+$('#cust').addEventListener('submit',e=>{e.preventDefault();const v=Math.round(+$('#custN').value);if(!(v>=10&&v<=900))return;secs=v;ls.set('cp_secs',secs);$('#cust').hidden=true;renderHome()});
+function fitHome(){
+  const h=$('#home'),w=h.querySelector('.wrap');if(!h.classList.contains('on'))return;
+  w.style.zoom=1;
+  h.classList.toggle('wide',h.clientWidth>h.clientHeight*1.25&&h.clientHeight<600);
+  const vh=h.clientHeight,cs=getComputedStyle(h);
+  const avail=vh-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+  const z=Math.min(1,avail/w.scrollHeight);
+  w.style.zoom=z<1?z.toFixed(3):'';
+  window.scrollTo(0,0);
+}
+/* Find the box that is really visible and pin the home and game screens to it.
+   Sources, intersected: the visual viewport (Safari bars, zoom), what the frame
+   reports as on-screen, and, inside an embedded frame that kept its upright
+   height after rotating, a cap from the physical screen size. */
+const root=document.documentElement.style,vis=$('#vis');
+let ioRect=null,io=null;
+const embedded=(()=>{try{return window.top!==window}catch(e){return true}})();
+function physLandscape(){
+  try{if(screen.orientation&&screen.orientation.type)return screen.orientation.type.startsWith('landscape')}catch(e){}
+  if(typeof window.orientation==='number')return Math.abs(window.orientation)===90;
+  return innerWidth>innerHeight;
+}
+function box(){
+  const vv=window.visualViewport;
+  let t=vv?vv.offsetTop:0,l=vv?vv.offsetLeft:0,w=vv?vv.width:innerWidth,h=vv?vv.height:innerHeight;
+  if(ioRect&&ioRect.height>=80&&ioRect.width>=80){
+    const t2=Math.max(t,ioRect.top),l2=Math.max(l,ioRect.left);
+    h=Math.min(t+h,ioRect.top+ioRect.height)-t2;w=Math.min(l+w,ioRect.left+ioRect.width)-l2;t=t2;l=l2;
+  }
+  const shortSide=Math.min(screen.width||9999,screen.height||9999);
+  if(embedded&&shortSide<500&&physLandscape()&&h>shortSide*0.8){h=Math.round(shortSide*0.72)}
+  if(!embedded&&physLandscape()&&h>shortSide){h=shortSide}
+  return {t,l,w,h};
+}
+function applyBox(){
+  const b=box(),full=Math.abs(b.h-innerHeight)<2&&Math.abs(b.w-innerWidth)<2&&b.t<1&&b.l<1;
+  if(full){['--vt','--vl','--vw','--vh'].forEach(k=>root.removeProperty(k))}
+  else{root.setProperty('--vt',b.t+'px');root.setProperty('--vl',b.l+'px');root.setProperty('--vw',b.w+'px');root.setProperty('--vh',b.h+'px')}
+  window.scrollTo(0,0);
+  fitHome();if(state!=='idle')fit();
+}
+function measure(){
+  applyBox();
+  if(!('IntersectionObserver' in window))return;
+  io&&io.disconnect();
+  io=new IntersectionObserver(es=>{const e=es[es.length-1];if(e){ioRect=e.intersectionRect;applyBox()}},{threshold:Array.from({length:101},(_,k)=>k/100)});
+  io.observe(vis);
+}
+let fitTs=[];const refit=()=>{fitTs.forEach(clearTimeout);measure();fitTs=[120,350,700,1200].map(d=>setTimeout(measure,d))};
+addEventListener('resize',refit);addEventListener('orientationchange',refit);
+try{screen.orientation&&screen.orientation.addEventListener('change',refit)}catch(e){}
+window.visualViewport&&(visualViewport.addEventListener('resize',refit),visualViewport.addEventListener('scroll',applyBox));
+new MutationObserver(()=>fitHome()).observe($('#home'),{subtree:true,childList:true,attributes:true,attributeFilter:['hidden']});
+document.fonts&&document.fonts.ready.then(refit);
+renderHome();refit();
+/* offline install support, only when served as its own site */
+try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude\.(ai|site)|claudeusercontent/.test(location.hostname)&&window.top===window)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+}
+</script>
+</body>
+</html>
