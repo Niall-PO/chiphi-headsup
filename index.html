@@ -188,17 +188,21 @@ textarea:focus{outline:3px solid var(--blue)}
 
 <script>
 {
-const BUILD='c8694291d8';
+const BUILD='5c6b82c951';
 const ROOMS=['E Closet','Room 1','Room 2','Room 3','Room 4','Room 5','Room 6','Room 7','Room 8','Room 9','Room 10','Roofhouse','Basement Bar','Basement','Rock Room','Boiler Room','Front Room','Main Room','Library','Kitchen'];
 const $=s=>document.querySelector(s);
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 /* Brothers and Chapter Lore ship encrypted; the chapter passcode unlocks them once per device. */
-const LOCKED={"s": "9Bm+TAxsTd8lY5Q4FJUDAg==", "i": "C1S1kSt52+9ZvJHf", "c": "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", "n": 310000};
+const LOCKED={"s": "5M1IumtcteKKpL3oPrSmvQ==", "i": "tjgO+XniDsCkXepY", "c": "YcQ6G99HcQh6GpoTh84TUBNn34DJfomVspcZwZqM6CfzeqCVxMzvpGVUiex2HfOeFNuk2qG5DmfOjrw6dsPT5yMotAtxcnTJeiLjcdiz/Ko4cvZvXCKHvj/Ve84jh2N6I6bnfypIHx/n4Sl8x8WliUbPmc2re34i5ALQbT/Ts7HOpgDiz8KxprDhzWAvRW20eJcfp9Ww0l7vOos9e6yw0fcSB9HL0rg0EbJcl/oJveeJLgY/8qZKgwxkMqezR88tCofxHpUaPLwn0T5bTTyWD2VK8oBWL0Jgclt9mSh+OF0Lg8cxIdrHZAcLVg7Tdflpt57lUjGF4fI6px6UQvMT7z1k5RhQ2ZW4VmTfu3NP+ag9CG1yXmISsancHgIw+Mv0M3E4z9uocAYFy/3wv0dL+XWJy/IoT6icbE18FfjH/hdWm2tcYEmH8xNVZAZ0eeQognQFSz1WjHD8yc+wn/FDy93ijaT0TXawMCkV3ZeUSFJGl34lSlrPjkIcm5lqPsZavL5p+JnfzF8DhFBUaFn0BlF3uPrCQXndX4/kHTldy+xc9U/YD0mMfFrsTCB0Cbkwy2ggDA0ACjWzp+wQARj7Lx012LR/rll6thcKGPwQ+B+fdyJgHOMkenwzpqrjagOHMj7D0NvBkJDC5g538vSMHt0Df+LzF/X2Q2AZ8hi++yg1goxI35jSIf9wWbyd8EV9Gq1DhRGbTXxoB8STWCt/XSR/t10vkmFu48WTNVi3MZqtEJzbdWKMlU9U1G/GbFAcK1jv5e+z/psH1xP4Yn/W1CMux8E4a10+8BwXF1DGQKRZcw9/sMQAgB0fBzPzorIlmC6DSV2PYVozWUa1eOO69Qa75tWVyXwA6oM4eCbdcFCT6FErxDY/RyRbI/BAgHWqcSbXNJiWIKZLjIbpWJFcBeI8dPCD/dokSKYBe0KC1CX1tkPddEavXz0GC9JmDrMQhD696RnoZbKiQo5st8qJrTh0OaZKjwM4v2xQTBqStI38z0NQIcSVB9pu+4CRLJc1LxNcmp4vLWUxiTjPQo0eTwcipmA4k7KegWQ+hqlUhfCWbzjR3dJf3zfjk0Kk0+UT7n9BstPXqzXBuT0SkIW2Rcs38Ros1O9/6nO38cqMdXPSf9l0deu8wYy1SagwHOTdsW+nuWIRjtj4g44p7u8v81lOmYUmJGVfDhF6M0ti/CffW88HetDUjfsYDleRpAAgSOyDU933vRnBXvqI/w2iHqZqgPUzv1137FK7Oj849U29bcjbNkA7WOmF7PbZ7Y+KnmrCOoB5QmkC9I47ptd/g3dhDF6xuY0QJ/HaBtmcwLjn1QCbnyPKT0Kc5EobKd4JzvEybfjLRaG2sR2KLNhMxdBcPUEzKB6c1S98BNnfO+hyFioYpRZmI0Idqrvbm/A6u3rgPWI1YWiznbNoYsC55KFEArDjdsVh2y05P38TBzPqOMZCU/xXueqZ4EA5GlIRd5+VR1JBb/1A6NNaSh3pUcEDYEo5Xkk1p1miuRmla4fci9l2WaA44tcRzs36UsMMvEjYV7AggFr6uIGzt5WOyPVbks8FlrlOUYlwwkUQAXzIZzvlypn876StmtzdktNsA//cc4/iY8wqfvjiRteFfcqxYVR9iDnwjnT1RFja5cHebapnfkCbI++errTLUTBlRNXR0MWjiBztC3MnAKsvs06ZWvEnXIex0cix5RLl6c3Dot1MV7WR2PD2Svzue1xvwXHg7xOf3tbl7nA6/ITeB4995Ar/0SmqMLIDH07Lczf8SqgOivPNkwQTz1NCm6UYTyhmeYnLODtnclxkFAJiyPxsfM/WnML/xpUzgwIqslTNmLSRpXR3mXrpVn96x4iuBdFJwXP564Xo1G6B5Cm8PT2tITKyYtgaO7IK0PZFq0BgszQXEVim3byWQDVAh4XGne0TSIiKU5sxGyv8rx5b+B8Ui1Tux/UTmETclVm8sd/DtsWg/rYkaJZjvoRITKPUh210Ho8eTvPlDgdOVC9heaZCWIfBTo0R89tc7bYGgWkipJ2VOm4fx1GKrmjsBIONEFnI5pRgy6vKYmNTPEA2UsPAkUVRlMEzaqPAam1hjy706KnzkA2BE5khl72KprmOVzBD3eXxnoNMyqUh748YqweBLmCJpYifvkNctYRYRufm2gcz+qe263AkrqNj6woWQa6HpHI7e4TgL2YpgSZ/DzZdeFnAOo7JEgxyos3NV+8SYcf4MyZZwS70z/oq8hl+d4r0CMi9dr5ozeNH", "n": 310000};
 let BROS=ls.get('cp_defB',[]),LORE=ls.get('cp_defL',[]);
 let roster=ls.get('cp_roster',[]);
 let rooms=ls.get('cp_rooms',ROOMS.slice());
 let lore=ls.get('cp_lore',[]);
 const unlocked=()=>BROS.length>0||roster.length>0;
+/* renamed cards: fix copies already saved on a phone */
+{const RN={'Eye Horas':'Eye of Horas'},fx=a=>a.map(x=>RN[x]||x);
+ if(lore.some(x=>RN[x])){lore=fx(lore);ls.set('cp_lore',lore)}
+ if(LORE.some(x=>RN[x])){LORE=fx(LORE);ls.set('cp_defL',LORE)}}
 async function unlock(code){
   const u=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),enc=new TextEncoder();
   const base=await crypto.subtle.importKey('raw',enc.encode(code),'PBKDF2',false,['deriveKey']);
@@ -359,8 +363,8 @@ function act(ok){
 function onTilt(e){
   if(state!=='play'||e.gamma==null)return;
   const g=Math.abs(e.gamma),b=Math.abs(e.beta);
-  if(g>62){armed=true;return}
-  if(armed&&!lock&&g<32){armed=false;act(b>90)}
+  if(g>58){armed=true;return}
+  if(armed&&!lock&&g<50){armed=false;act(b>90)}
 }
 function stop(){try{(document.fullscreenElement||document.webkitFullscreenElement)&&(document.exitFullscreen||document.webkitExitFullscreen).call(document).catch?.(()=>{})}catch(e){}document.documentElement.classList.remove('playing');state='idle';clearInterval(timer);$('#play').className='';$('#rot').classList.remove('on');try{wake&&wake.release()}catch(e){}wake=null}
 function end(){
