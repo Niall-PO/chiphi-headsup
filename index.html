@@ -188,6 +188,7 @@ textarea:focus{outline:3px solid var(--blue)}
 
 <script>
 {
+const BUILD='c8694291d8';
 const ROOMS=['E Closet','Room 1','Room 2','Room 3','Room 4','Room 5','Room 6','Room 7','Room 8','Room 9','Room 10','Roofhouse','Basement Bar','Basement','Rock Room','Boiler Room','Front Room','Main Room','Library','Kitchen'];
 const $=s=>document.querySelector(s);
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -478,7 +479,24 @@ new MutationObserver(()=>fitHome()).observe($('#home'),{subtree:true,childList:t
 document.fonts&&document.fonts.ready.then(refit);
 renderHome();refit();
 /* offline install support, only when served as its own site */
-try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude\.(ai|site)|claudeusercontent/.test(location.hostname)&&window.top===window)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude\.(ai|site)|claudeusercontent/.test(location.hostname)&&window.top===window)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update().catch(()=>{})).catch(()=>{});
+  /* check for a new version on every open and whenever the app comes back to the front;
+     a new version is saved to the phone and loaded right away (after the round if one is running) */
+  let pendingReload=false;
+  async function checkUpdate(){
+    try{
+      const res=await fetch('index.html?fresh='+Date.now(),{cache:'no-store'});if(!res.ok)return;
+      const html=await res.text(),m=html.match(/const BUILD='(\w+)'/);
+      if(!m||m[1]===BUILD)return;
+      for(const k of await caches.keys()){const c=await caches.open(k);for(const u of ['./','./index.html'])await c.put(u,new Response(html,{headers:{'Content-Type':'text/html; charset=utf-8'}}))}
+      pendingReload=true;maybeReload();
+    }catch(e){}
+  }
+  function maybeReload(){if(pendingReload&&state==='idle'&&$('#home').classList.contains('on'))location.reload()}
+  checkUpdate();setInterval(maybeReload,1500);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
+  setInterval(()=>{if(pendingReload&&state==='idle'&&$('#home').classList.contains('on'))location.reload()},2000);
+}catch(e){}
 }
 </script>
 </body>
